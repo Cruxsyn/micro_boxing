@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import { usePlayerStore } from '../stores/playerStore';
 import { useGameStore } from '../stores/gameStore';
 import { useNetworkStore } from '../stores/networkStore';
@@ -14,7 +14,7 @@ export const HUD: React.FC = () => {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, Platform.OS === 'web' && { pointerEvents: 'none' }]}>
       {/* Local Player Health & Stamina */}
       <View style={styles.playerStats}>
         <Text style={styles.playerLabel}>YOU</Text>
@@ -49,9 +49,23 @@ export const HUD: React.FC = () => {
           </Text>
         </View>
       )}
+
+      {/* Keyboard controls hint (web only) */}
+      {Platform.OS === 'web' && (
+        <View style={styles.controlsHint}>
+          <Text style={styles.controlsText}>
+            WASD/Arrows: Move | J/K: Punch | Space: Block | Shift: Dodge
+          </Text>
+        </View>
+      )}
     </View>
   );
 };
+
+const textShadowStyle = Platform.select({
+  web: { textShadow: '1px 1px 2px #000000' },
+  default: { textShadowColor: '#000000', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 2 },
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -60,7 +74,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    pointerEvents: 'none',
   },
   playerStats: {
     position: 'absolute',
@@ -77,9 +90,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
-    textShadowColor: '#000000',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
+    ...textShadowStyle,
   },
   barContainer: {
     width: '100%',
@@ -106,9 +117,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     marginBottom: 5,
-    textShadowColor: '#000000',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
+    ...textShadowStyle,
   },
   latencyContainer: {
     position: 'absolute',
@@ -118,9 +127,21 @@ const styles = StyleSheet.create({
   latencyText: {
     color: '#FFFFFF',
     fontSize: 14,
-    textShadowColor: '#000000',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 2,
+    ...textShadowStyle,
+  },
+  controlsHint: {
+    position: 'absolute',
+    bottom: 220,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  controlsText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    textAlign: 'center',
   },
 });
 
